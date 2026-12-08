@@ -106,4 +106,38 @@ export default class Gameboard {
   getMissedAttacks() {
     return this.missedAttacks.map(([row, col]) => [row, col]);
   }
+
+  moveShip(ship, [row, col], orientation) {
+    if (!Array.isArray([row, col]) || !this.#isInsideBoard([row, col])) {
+      return false;
+    }
+
+    const index = this.ships.findIndex((entry) => entry.ship === ship);
+    if (index === -1) {
+      return this.placeShip(ship, [row, col], orientation);
+    }
+
+    const previous = this.ships[index];
+    const { coordinates: prevCoords, orientation: prevOrientation } = previous;
+
+    for (const [r, c] of prevCoords) {
+      this.grid[r][c] = null;
+    }
+    this.ships.splice(index, 1);
+
+    const placed = this.placeShip(ship, [row, col], orientation);
+    if (placed) {
+      return true;
+    }
+
+    for (const [r, c] of prevCoords) {
+      this.grid[r][c] = ship;
+    }
+    this.ships.splice(index, 0, {
+      ship,
+      coordinates: prevCoords,
+      orientation: prevOrientation,
+    });
+    return false;
+  }
 }

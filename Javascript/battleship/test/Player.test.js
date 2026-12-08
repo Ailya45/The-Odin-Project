@@ -77,3 +77,47 @@ describe("Player", () => {
     expect(computer.getRandomMove(fullBoard)).toBeNull();
   });
 });
+
+describe("IA con objetivos adyacentes tras un impacto", () => {
+  test("elige una celda adyacente válida después de registrar un impacto", () => {
+    const ai = new Player("computer");
+    const enemyBoard = new Gameboard();
+    const hitCoords = [4, 4];
+
+    ai.recordHit(hitCoords, enemyBoard);
+    const nextMove = ai.getNextMove(enemyBoard);
+
+    const validAdjacent = [
+      [3, 4],
+      [5, 4],
+      [4, 3],
+      [4, 5],
+    ];
+
+    expect(validAdjacent).toContainEqual(nextMove);
+  });
+
+  test("no encola celdas fuera del tablero ni celdas ya atacadas", () => {
+    const ai = new Player("computer");
+    const enemyBoard = new Gameboard();
+
+    // Marcamos como atacadas algunas vecinas de [0, 0]
+    enemyBoard.receiveAttack([0, 1]);
+    ai.recordHit([0, 0], enemyBoard);
+
+    // Las únicas adyacentes válidas y no atacadas a [0, 0] son [1, 0]
+    expect(ai.targetQueue).toEqual([[1, 0]]);
+  });
+
+  test("vuelve a getRandomMove cuando targetQueue está vacía", () => {
+    const ai = new Player("computer");
+    const enemyBoard = new Gameboard();
+    const randomSpy = jest.spyOn(ai, "getRandomMove").mockReturnValue([7, 2]);
+
+    const move = ai.getNextMove(enemyBoard);
+
+    expect(randomSpy).toHaveBeenCalledWith(enemyBoard);
+    expect(move).toEqual([7, 2]);
+    randomSpy.mockRestore();
+  });
+});
